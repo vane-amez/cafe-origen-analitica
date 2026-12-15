@@ -70,6 +70,73 @@ function ventasPorCiudad(ventas, ciudad) {
   return total;
 }
 
+// ===== MiniReto día 3 · Versiones con métodos de arreglo =====
+
+// Igual que totalVendido, pero con métodos:
+// map convierte cada venta en su valor y reduce los suma empezando en 0.
+function totalVendidoM(ventas) {
+  return ventas
+    .map((venta) => valorVenta(venta))
+    .reduce((suma, valor) => suma + valor, 0);
+}
+
+// Igual que unidadesVendidas: map saca la cantidad y reduce las suma.
+function unidadesVendidasM(ventas) {
+  return ventas
+    .map((venta) => venta.cantidad)
+    .reduce((suma, cantidad) => suma + cantidad, 0);
+}
+
+// Igual que ventasPorCiudad: filter deja solo esa ciudad, map saca el valor y reduce suma.
+function ventasPorCiudadM(ventas, ciudad) {
+  const buscada = ciudad.trim().toLowerCase();
+  return ventas
+    .filter((venta) => venta.ciudad.trim().toLowerCase() === buscada)
+    .map((venta) => valorVenta(venta))
+    .reduce((suma, valor) => suma + valor, 0);
+}
+
+// Deja una ciudad bien escrita: "medellín " → "Medellín", "Bogotá " → "Bogotá".
+function nombreCiudad(texto) {
+  const limpio = texto.trim().toLowerCase();
+  return limpio[0].toUpperCase() + limpio.slice(1);
+}
+
+// Agrupa por ciudad y suma el valor vendido en cada una.
+function totalPorCiudad(ventas) {
+  return ventas.reduce((grupos, venta) => {
+    const ciudad = nombreCiudad(venta.ciudad);
+    grupos[ciudad] = (grupos[ciudad] || 0) + valorVenta(venta);
+    return grupos;
+  }, {});
+}
+
+// Agrupa por producto y suma las unidades de cada uno.
+function unidadesPorProducto(ventas) {
+  return ventas.reduce((grupos, venta) => {
+    grupos[venta.producto] = (grupos[venta.producto] || 0) + venta.cantidad;
+    return grupos;
+  }, {});
+}
+
+// Los k productos que más dinero generaron, de mayor a menor.
+function topProductosPorValor(ventas, k) {
+  // 1. Agrupar: cuánto dinero generó cada producto
+  const porProducto = ventas.reduce((grupos, venta) => {
+    grupos[venta.producto] = (grupos[venta.producto] || 0) + valorVenta(venta);
+    return grupos;
+  }, {});
+
+  // 2. Convertir el diccionario en una lista de pares [producto, valor]
+  const pares = Object.entries(porProducto);
+
+  // 3. Copiar la lista con ... y ordenarla de mayor a menor
+  const ordenados = [...pares].sort((a, b) => b[1] - a[1]);
+
+  // 4. Quedarse con los primeros k
+  return ordenados.slice(0, k);
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -77,4 +144,10 @@ module.exports = {
   ventaMayor,
   ticketPromedio,
   ventasPorCiudad,
+  totalVendidoM,
+  unidadesVendidasM,
+  ventasPorCiudadM,
+  totalPorCiudad,
+  unidadesPorProducto,
+  topProductosPorValor,
 };

@@ -6,11 +6,15 @@ Análisis del historial de ventas de Café Origen en JavaScript (Node.js). Algor
 
 ```bash
 node src/explorar.js
+node src/probar.js
+node src/verificar.js
 ```
 
 ## Estructura
 
 - `src/datos.js`: las 12 ventas, tal como llegan
 - `src/explorar.js`: exploración de los datos
-- `src/analitica.js`: funciones de análisis (en construcción)
-- `bitacora.md`: diccionario de datos y casos borde
+- `src/analitica.js`: indicadores con ciclos y con métodos, agrupaciones y ranking
+- `src/probar.js`: pruebas con arreglo completo, un elemento y vacío
+- `src/verificar.js`: compara las versiones con ciclo y con métodos (OK / DIFERENTE)
+- `bitacora.md`: diccionario de datos, casos borde, pseudocódigo, trazas y decisiones

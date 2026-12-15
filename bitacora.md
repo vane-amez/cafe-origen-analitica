@@ -1,6 +1,6 @@
 # Bitácora · Analítica Café Origen
 
-## MiniReto Semana 1 - Día 1 · Exploración de los datos
+## MiniReto 1 · Exploración de los datos
 
 ### Diccionario de datos
 
@@ -24,7 +24,7 @@
 | 4 | Clientes repetidos | C01 (3 veces), C02 y C03 (2 veces) | Es válido: un cliente puede comprar varias veces. No se eliminan. |
 
 
-## MiniReto Semana 1 - Día 2 · Los números del día con ciclos
+## MiniReto 2 · Los números del día con ciclos
 
 ### Plan en pseudocódigo
 
@@ -120,3 +120,25 @@ Ciudad buscada normalizada: `"medellín"`.
 | 12 | 12 | "Bogotá " | "bogotá" | no | **356000** |
 
 Resultado del programa: 356000 ✅ coincide. La venta 5 (`"medellín "`) sí se incluyó gracias a la normalización.
+
+
+## MiniReto 3 · Del ciclo al método
+
+### Las cinco preguntas por función
+
+| Función | ¿Qué recorro? | ¿Qué filtro? | ¿Qué transformo? | ¿Qué acumulo? | ¿Cómo agrupo? |
+|---|---|---|---|---|---|
+| totalVendidoM | todas las ventas | nada | cada venta → su valor (`map`) | la suma de valores (`reduce`, inicia en 0) | no agrupa |
+| unidadesVendidasM | todas las ventas | nada | cada venta → su cantidad (`map`) | la suma de cantidades (`reduce`, inicia en 0) | no agrupa |
+| ventasPorCiudadM | todas las ventas | solo las de la ciudad pedida, normalizada (`filter`) | cada venta → su valor (`map`) | la suma de valores (`reduce`, inicia en 0) | no agrupa |
+| totalPorCiudad | todas las ventas | nada | la ciudad → nombre normalizado | el valor en la cajita de su ciudad | por ciudad, en un objeto diccionario (`reduce`, inicia en `{}`) |
+| unidadesPorProducto | todas las ventas | nada | nada | la cantidad en la cajita de su producto | por producto, en un objeto diccionario |
+| topProductosPorValor | todas las ventas | los k primeros (`slice`) | diccionario → lista de pares (`Object.entries`) | el valor por producto | por producto, y luego ordena de mayor a menor (`sort` sobre una copia) |
+
+### Decisiones
+- `sort` modifica el arreglo original; por eso ordeno una copia hecha con `[...pares]`.
+- `reduce` siempre lleva valor inicial (`0` o `{}`) para que funcione con el arreglo vacío.
+- Las ciudades se normalizan con `nombreCiudad`, así "Bogotá" y "Bogotá " quedan en el mismo grupo: 4 ciudades en total.
+
+### Resultado de verificar.js
+Todos los pares ciclo/método salen OK. Total por ciudad: Medellín 356000, Bogotá 276000, Cali 185000, Pereira 168000. Top 3: Origen Huila 500 g (294000), Origen Sierra 500 g (225000), Prensa francesa (190000). El orden de `ventas` no cambia.
