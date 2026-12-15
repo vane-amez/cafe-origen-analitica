@@ -1,6 +1,6 @@
 # Bitácora · Analítica Café Origen
 
-## MiniReto 1 · Exploración de los datos
+## MiniReto Semana 1 - Día 1 · Exploración de los datos
 
 ### Diccionario de datos
 
@@ -22,3 +22,101 @@
 | 2 | Ciudad escrita en minúscula y con espacio al final | venta 5: `"medellín "` | Normalizar (quitar espacios con `trim` y pasar a minúscula) antes de comparar o agrupar. |
 | 3 | Ciudad con espacio al final | venta 12: `"Bogotá "` | Normalizar igual que el caso 2, para que no aparezca como una ciudad distinta. |
 | 4 | Clientes repetidos | C01 (3 veces), C02 y C03 (2 veces) | Es válido: un cliente puede comprar varias veces. No se eliminan. |
+
+
+## MiniReto Semana 1 - Día 2 · Los números del día con ciclos
+
+### Plan en pseudocódigo
+
+**valorVenta(venta)**
+- Devolver venta.cantidad × venta.precio.
+
+**totalVendido(ventas)** · patrón acumulador
+- Iniciar total en 0.
+- Recorrer cada venta y sumar valorVenta(venta) al total.
+- Devolver total.
+
+**unidadesVendidas(ventas)** · patrón acumulador
+- Iniciar unidades en 0.
+- Recorrer cada venta y sumar venta.cantidad.
+- Devolver unidades.
+
+**ventaMayor(ventas)** · patrón máximo
+- Si el arreglo está vacío, devolver null.
+- Iniciar mayor con la primera venta.
+- Recorrer cada venta: si valorVenta(venta) es mayor que valorVenta(mayor), mayor pasa a ser esa venta.
+- Devolver mayor (el registro completo).
+
+**ticketPromedio(ventas)** · acumulador + contador
+- Iniciar total en 0 y válidas en 0.
+- Recorrer cada venta: si venta.cantidad > 0, sumar su valor al total y sumar 1 a válidas.
+- Si válidas es 0, devolver 0 (para no dividir entre 0).
+- Devolver total ÷ válidas.
+
+**ventasPorCiudad(ventas, ciudad)** · acumulador con condición
+- Normalizar la ciudad buscada: quitar espacios (trim) y pasar a minúscula (toLowerCase).
+- Iniciar total en 0.
+- Recorrer cada venta: normalizar venta.ciudad; si es igual a la buscada, sumar su valor.
+- Devolver total.
+
+### Decisiones con el arreglo vacío
+
+| Función | Devuelve con `[]` | Por qué |
+|---|---|---|
+| totalVendido | 0 | No hubo ventas: se vendió $0. |
+| unidadesVendidas | 0 | No salió ninguna unidad. |
+| ventaMayor | null | No hay ningún registro que devolver; inventar uno sería un error. |
+| ticketPromedio | 0 | No hay ventas válidas; dividir 0 ÷ 0 daría NaN. |
+| ventasPorCiudad | 0 | No hay ventas en ninguna ciudad. |
+
+### Pruebas (node src/probar.js)
+
+| Función | Completo | Un elemento (venta 1) | Vacío |
+|---|---|---|---|
+| totalVendido | 985000 | 84000 | 0 |
+| unidadesVendidas | 21 | 2 | 0 |
+| ventaMayor | venta 10 (C07, $168.000) | venta 1 | null |
+| ticketPromedio | 89545 | 84000 | 0 |
+| ventasPorCiudad("Medellín") | 356000 | 84000 | 0 |
+
+### Traza 1 · totalVendido(ventas)
+
+| Vuelta | Venta | cantidad × precio | total |
+|---|---|---|---|
+| inicio | — | — | 0 |
+| 1 | 1 | 2 × 42000 = 84000 | 84000 |
+| 2 | 2 | 1 × 26000 = 26000 | 110000 |
+| 3 | 3 | 1 × 95000 = 95000 | 205000 |
+| 4 | 4 | 1 × 42000 = 42000 | 247000 |
+| 5 | 5 | 3 × 45000 = 135000 | 382000 |
+| 6 | 6 | 2 × 26000 = 52000 | 434000 |
+| 7 | 7 | 1 × 120000 = 120000 | 554000 |
+| 8 | 8 | 0 × 42000 = 0 | 554000 |
+| 9 | 9 | 2 × 45000 = 90000 | 644000 |
+| 10 | 10 | 4 × 42000 = 168000 | 812000 |
+| 11 | 11 | 1 × 95000 = 95000 | 907000 |
+| 12 | 12 | 3 × 26000 = 78000 | **985000** |
+
+Resultado del programa: 985000 ✅ coincide.
+
+### Traza 2 · ventasPorCiudad(ventas, "Medellín")
+
+Ciudad buscada normalizada: `"medellín"`.
+
+| Vuelta | Venta | ciudad original | normalizada | ¿Igual? | total |
+|---|---|---|---|---|---|
+| inicio | — | — | — | — | 0 |
+| 1 | 1 | "Medellín" | "medellín" | sí (+84000) | 84000 |
+| 2 | 2 | "Bogotá" | "bogotá" | no | 84000 |
+| 3 | 3 | "Cali" | "cali" | no | 84000 |
+| 4 | 4 | "Medellín" | "medellín" | sí (+42000) | 126000 |
+| 5 | 5 | "medellín " | "medellín" | sí (+135000) | 261000 |
+| 6 | 6 | "Bogotá" | "bogotá" | no | 261000 |
+| 7 | 7 | "Bogotá" | "bogotá" | no | 261000 |
+| 8 | 8 | "Cali" | "cali" | no | 261000 |
+| 9 | 9 | "Cali" | "cali" | no | 261000 |
+| 10 | 10 | "Pereira" | "pereira" | no | 261000 |
+| 11 | 11 | "Medellín" | "medellín" | sí (+95000) | 356000 |
+| 12 | 12 | "Bogotá " | "bogotá" | no | **356000** |
+
+Resultado del programa: 356000 ✅ coincide. La venta 5 (`"medellín "`) sí se incluyó gracias a la normalización.
