@@ -137,6 +137,13 @@ function topProductosPorValor(ventas, k) {
   return ordenados.slice(0, k);
 }
 
+// ===== MiniReto 4 =====
+
+// Devuelve solo las ventas de una fecha. Si no hay ventas ese día, devuelve [].
+function ventasDelDia(ventas, fecha) {
+  return ventas.filter((venta) => venta.fecha === fecha);
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -150,4 +157,5 @@ module.exports = {
   totalPorCiudad,
   unidadesPorProducto,
   topProductosPorValor,
+  ventasDelDia,
 };

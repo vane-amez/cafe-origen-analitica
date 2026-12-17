@@ -142,3 +142,31 @@ Resultado del programa: 356000 ✅ coincide. La venta 5 (`"medellín "`) sí se 
 
 ### Resultado de verificar.js
 Todos los pares ciclo/método salen OK. Total por ciudad: Medellín 356000, Bogotá 276000, Cali 185000, Pereira 168000. Top 3: Origen Huila 500 g (294000), Origen Sierra 500 g (225000), Prensa francesa (190000). El orden de `ventas` no cambia.
+
+
+## MiniReto 4 · Analítica v0.1 y depuración
+
+### Error 1 · "Bogotá aparece dos veces"
+
+| Paso | Detalle |
+|---|---|
+| Síntoma | En el reporte por ciudad, Bogotá aparece en dos filas. |
+| Entrada que lo produce | La venta 12 tiene la ciudad `"Bogotá "` (con espacio al final). Lo mismo pasa con la venta 5: `"medellín "`. |
+| Hipótesis | Al agrupar con el texto original, `"Bogotá"` y `"Bogotá "` son textos distintos y crean dos grupos. |
+| Prueba realizada | En `verificar.js` agrupé las ciudades sin normalizar: salen 6 (`'Medellín', 'Bogotá', 'Cali', 'medellín ', 'Pereira', 'Bogotá '`). |
+| Causa | Los datos traen espacios invisibles y mayúsculas distintas. |
+| Corrección | `totalPorCiudad` usa `nombreCiudad` (trim + toLowerCase + primera letra en mayúscula). Resultado: 4 ciudades, verificar.js da OK. |
+
+### Error 2 · "El ticket promedio da NaN en un día sin ventas"
+
+| Paso | Detalle |
+|---|---|
+| Síntoma | Al filtrar un día sin ventas, el ticket promedio sale NaN. |
+| Entrada que lo produce | `ventasDelDia(ventas, "2026-09-07")` devuelve `[]`. |
+| Hipótesis | Con 0 ventas, el promedio hace 0 ÷ 0. |
+| Prueba realizada | En `verificar.js`: `0 / 0` da NaN, y `ticketPromedio([])` da 0 en mi versión. |
+| Causa | La versión del compañero dividía sin revisar si había ventas válidas. |
+| Corrección | `ticketPromedio` revisa `if (validas === 0) return 0` antes de dividir (decisión tomada en el MiniReto 2). |
+
+### Verificación final
+`node src/reporte.js` muestra las cuatro secciones y el resumen por día, sin NaN, sin undefined y sin ciudades duplicadas. El día sin ventas muestra "no hubo ventas · total $0 · ticket $0".

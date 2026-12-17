@@ -1,20 +1,34 @@
-# Analítica Café Origen
+# Analítica Café Origen · v0.1
 
-Análisis del historial de ventas de Café Origen en JavaScript (Node.js). Algoritmia 2 · Semana 1.
+Motor de análisis de ventas de Café Origen, hecho en JavaScript (Node.js). Lee el historial de ventas y muestra un reporte por consola, sin necesidad de abrir el código. Algoritmia 2 · Semana 1.
 
 ## Cómo ejecutarlo
 
+Necesitas Node.js instalado. Desde la carpeta del proyecto:
+
 ```bash
-node src/explorar.js
-node src/probar.js
-node src/verificar.js
+node src/reporte.js     # reporte completo para la gerencia
+node src/explorar.js    # revisión de los datos
+node src/probar.js      # pruebas con arreglo completo, un elemento y vacío
+node src/verificar.js   # compara ciclo vs. método y prueba los errores corregidos
 ```
+
+## Preguntas que responde
+
+- ¿Cuánto se vendió en total y cuántas unidades salieron?
+- ¿Cuánto gasta en promedio un cliente por compra (ticket promedio)?
+- ¿Cuál fue la venta más grande?
+- ¿Cuánto se vendió en cada ciudad?
+- ¿Cuántas unidades se vendieron de cada producto?
+- ¿Cuáles son los 3 productos que más dinero generaron?
+- ¿Cómo le fue a un día específico, incluso si no hubo ventas?
 
 ## Estructura
 
 - `src/datos.js`: las 12 ventas, tal como llegan
+- `src/analitica.js`: funciones de análisis (ciclos, métodos, agrupaciones, ranking y ventas por día)
+- `src/reporte.js`: reporte de ventas v0.1
 - `src/explorar.js`: exploración de los datos
-- `src/analitica.js`: indicadores con ciclos y con métodos, agrupaciones y ranking
-- `src/probar.js`: pruebas con arreglo completo, un elemento y vacío
-- `src/verificar.js`: compara las versiones con ciclo y con métodos (OK / DIFERENTE)
-- `bitacora.md`: diccionario de datos, casos borde, pseudocódigo, trazas y decisiones
+- `src/probar.js`: pruebas de los indicadores
+- `src/verificar.js`: verificación ciclo/método y depuración
+- `bitacora.md`: diccionario de datos, casos borde, pseudocódigo, trazas y registro de depuración

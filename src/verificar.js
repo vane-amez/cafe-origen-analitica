@@ -38,3 +38,20 @@ console.log(analitica.topProductosPorValor(ventas, 3));
 console.log("=== Orden original ===");
 const ordenDespues = ventas.map((venta) => venta.id).join(",");
 comparar("orden de ventas sin cambios", ordenAntes, ordenDespues);
+
+console.log("=== Depuración: errores reportados por la gerente ===");
+
+// Error 1: Bogotá aparece dos veces.
+// Si se agrupa con el texto original (sin normalizar), salen ciudades repetidas:
+const sinNormalizar = {};
+for (const venta of ventas) {
+  sinNormalizar[venta.ciudad] = true;
+}
+console.log("Ciudades SIN normalizar:", Object.keys(sinNormalizar));
+comparar("ciudades CON normalizar (totalPorCiudad)", 4, Object.keys(analitica.totalPorCiudad(ventas)).length);
+
+// Error 2: el ticket promedio da NaN en un día sin ventas.
+const diaSinVentas = analitica.ventasDelDia(ventas, "2026-09-07");
+console.log("Ventas del 2026-09-07:", diaSinVentas);
+console.log("Dividir 0 / 0 da:", 0 / 0);
+comparar("ticket de un día sin ventas", 0, analitica.ticketPromedio(diaSinVentas));
