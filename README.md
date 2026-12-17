@@ -11,6 +11,7 @@ node src/reporte.js     # reporte completo para la gerencia
 node src/explorar.js    # revisión de los datos
 node src/probar.js      # pruebas con arreglo completo, un elemento y vacío
 node src/verificar.js   # compara ciclo vs. método y prueba los errores corregidos
+node src/medir.js       # Mide cuántas operaciones hace cada función con distintos tamaños de datos.
 ```
 
 ## Preguntas que responde
@@ -31,4 +32,7 @@ node src/verificar.js   # compara ciclo vs. método y prueba los errores corregi
 - `src/explorar.js`: exploración de los datos
 - `src/probar.js`: pruebas de los indicadores
 - `src/verificar.js`: verificación ciclo/método y depuración
+- `src/generador.js`: genera historiales de ventas al azar del tamaño que quieras
+- `src/instrumentadas.js`: versiones de las funciones que cuentan sus operaciones
+- `src/medir.js`: tabla de operaciones para 100, 1.000, 10.000 y 100.000 ventas
 - `bitacora.md`: diccionario de datos, casos borde, pseudocódigo, trazas y registro de depuración

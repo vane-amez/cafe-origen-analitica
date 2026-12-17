@@ -170,3 +170,38 @@ Todos los pares ciclo/método salen OK. Total por ciudad: Medellín 356000, Bogo
 
 ### Verificación final
 `node src/reporte.js` muestra las cuatro secciones y el resumen por día, sin NaN, sin undefined y sin ciudades duplicadas. El día sin ventas muestra "no hubo ventas · total $0 · ticket $0".
+
+
+## Día 2 · MiniReto 5 · ¿Cuánto cuesta cada reporte?
+
+### Predicción (antes de medir)
+
+Si n se multiplica por 10, ¿cuánto se multiplica el número de operaciones?
+
+| Función | Mi predicción | Por qué |
+|---|---|---|
+| totalVendido | × 10 | Tiene un solo for que pasa una vez por cada venta. |
+| ventaMayor | × 10 | Un solo for; aunque compare en cada vuelta, sigue pasando una vez por venta. |
+| totalPorCiudad | × 10 | Un solo for que suma cada venta en su ciudad. |
+| primeraVenta | no crece | No tiene for, solo toma la primera venta. |
+
+
+### Resultados (node src/medir.js)
+
+| n | totalVendido | ventaMayor | totalPorCiudad | primeraVenta |
+|---|---|---|---|---|
+| 100 | 100 | 200 | 100 | 1 |
+| 1.000 | 1.000 | 2.000 | 1.000 | 1 |
+| 10.000 | 10.000 | 20.000 | 10.000 | 1 |
+| 100.000 | 100.000 | 200.000 | 100.000 | 1 |
+
+### Comparación y clasificación Big O
+
+| Función | ¿Cuánto creció al multiplicar n × 10? | ¿Acerté? | Big O | Justificación |
+|---|---|---|---|---|
+| totalVendido | × 10 |Sí | O(n) | Un solo `for` que visita cada venta una vez: n operaciones. |
+| ventaMayor | × 10 |Sí | O(n) | Un solo `for`; en cada vuelta visita y compara (2 operaciones), total 2n. El 2 no cambia cómo crece: sigue siendo lineal. |
+| totalPorCiudad | × 10 | Sí| O(n) | Un solo `for` que visita cada venta y la suma en su grupo: n operaciones. |
+| primeraVenta | no crece (siempre 1) |Sí | O(1) | No tiene ciclo: solo toma `ventas[0]`, sin importar cuántas ventas haya. |
+
+Ninguna de estas funciones es O(n²), porque ninguna tiene un ciclo dentro de otro ciclo.
