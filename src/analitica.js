@@ -184,6 +184,50 @@ function totalCiudadUnaPasada(ventas, ciudad) {
   return total;
 }
 
+// ===== MiniReto 9 =====
+
+// Versión con Set: un solo recorrido.
+// "vistos" guarda los clientes que ya aparecieron; si aparece otra vez, es recurrente.
+function clientesRecurrentesSet(ventas) {
+  const vistos = new Set();
+  const recurrentes = new Set();
+  for (const venta of ventas) {
+    if (vistos.has(venta.cliente)) {
+      recurrentes.add(venta.cliente);
+    } else {
+      vistos.add(venta.cliente);
+    }
+  }
+  return [...recurrentes];
+}
+
+// Cuenta cuántas compras hizo cada cliente, con un Map: { C01 → 3, C02 → 2, ... }
+function comprasPorCliente(ventas) {
+  const compras = new Map();
+  for (const venta of ventas) {
+    if (compras.has(venta.cliente)) {
+      compras.set(venta.cliente, compras.get(venta.cliente) + 1);
+    } else {
+      compras.set(venta.cliente, 1);
+    }
+  }
+  return compras;
+}
+
+// Versión con Map: los recurrentes son los clientes con más de 1 compra.
+function clientesRecurrentesMap(ventas) {
+  const compras = comprasPorCliente(ventas);
+  const recurrentes = [];
+  for (const par of compras) {
+    const cliente = par[0];
+    const cantidad = par[1];
+    if (cantidad > 1) {
+      recurrentes.push(cliente);
+    }
+  }
+  return recurrentes;
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -201,4 +245,7 @@ module.exports = {
   clientesRecurrentes,
   totalCiudadCadena,
   totalCiudadUnaPasada,
+  clientesRecurrentesSet,
+  comprasPorCliente,
+  clientesRecurrentesMap,
 };

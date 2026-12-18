@@ -1,4 +1,4 @@
-# Analítica Café Origen · v0.1
+# Analítica Café Origen · v0.2
 
 Motor de análisis de ventas de Café Origen, hecho en JavaScript (Node.js). Lee el historial de ventas y muestra un reporte por consola, sin necesidad de abrir el código. Algoritmia 2 · Semana 1.
 

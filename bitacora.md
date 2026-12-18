@@ -303,6 +303,7 @@ La diferencia real está en la **memoria**: la cadena crea 3 arreglos que crecen
 ### Decisión: ¿qué versión de totalCiudad queda en el motor?
 Escojo la de una pasada ya que solo usa una variable (O(1)) y la cadena crea 3 arreglos intermedios (O(n) de memoria). 
 Como el marketplace corre en un servidor con memoria limitada, prefiero ahorrar recursos.
+La cadena se lee más fácil, pero la de una pasada también se entiende bien si le pongo comentarios.
 
 ## Día 2 · MiniReto 8 · Informe de rendimiento v0.2
 
@@ -319,3 +320,48 @@ Creé `RENDIMIENTO.md` con la clasificación de tiempo y espacio de todas las fu
 - Las funciones con un solo ciclo son O(n): con 10 veces más datos, hacen 10 veces más trabajo.
 - `clientesRecurrentes` es O(n²) por tener un ciclo dentro de otro: al duplicar las ventas, el tiempo se multiplica por 4. Es el mayor riesgo del motor.
 - Una cadena de métodos se lee bien, pero crea arreglos intermedios que ocupan memoria; un recorrido único hace lo mismo con memoria O(1).
+
+
+## Día 3 · MiniReto 9 · Clientes recurrentes en tiempo lineal
+
+### 1. Entender
+- **Entrada:** un arreglo de ventas; cada venta tiene un `cliente`.
+- **Salida:** un arreglo con los clientes que compraron más de una vez, cada uno una sola vez.
+- **Restricción:** con 100.000 ventas debe responder en menos de 1 segundo.
+
+### 2. Ejemplos y casos borde
+| Entrada | Salida esperada |
+|---|---|
+| Las 12 ventas del Día 1 | C01, C02, C03 |
+| `[]` (sin ventas) | `[]` |
+| Una sola venta | `[]` (nadie repite) |
+| Todas las ventas del mismo cliente | solo ese cliente, una vez |
+| Ningún cliente repite | `[]` |
+
+### 3. Fuerza bruta y su complejidad
+La versión original compara cada venta con todas las siguientes (un `for` dentro de otro): n × (n − 1) / 2 comparaciones → **O(n²)**. Además, `includes` recorre la lista de recurrentes. Con 100.000 ventas tardó 58,8 segundos (MiniReto 6).
+
+### 4. Idea de optimización
+El trabajo repetido es buscar una y otra vez al mismo cliente. En vez de comparar cada venta con todas, recorro las ventas **una sola vez** y **guardo** los clientes que ya vi en una estructura donde buscar es instantáneo (O(1)):
+- **Set:** "¿ya vi a este cliente?" Si sí, es recurrente.
+- **Map:** cuento las compras de cada cliente; los recurrentes son los que tienen más de 1.
+
+### 5. Implementar
+En `analitica.js`: `clientesRecurrentesSet`, `comprasPorCliente` y `clientesRecurrentesMap`.
+
+### 6. Probar (node src/optimizado.js)
+- Datos del Día 1: las tres versiones devuelven C01, C02 y C03 → OK ✅
+- 5.000 ventas generadas: las tres devuelven los mismos clientes (comparando las listas ordenadas) → OK ✅
+
+| n | Original (ms) | Set (ms) | Map (ms) |
+|---|---|---|---|
+| 1.000 | 2,58 | 0,15 | 0,13 |
+| 10.000 | 384,48 | 1,70 | 0,67 |
+| 100.000 | no se ejecuta (≈ 58.800, MiniReto 6) | 12,45 | 8,50 |
+
+**Análisis:** de 1.000 a 10.000 ventas (10 veces más datos), la original tardó unas 149 veces más (384,48 ÷ 2,58), porque es cuadrática. Las versiones con Set y Map crecen más o menos 10 veces cada vez que n se multiplica por 10 (por ejemplo, Set: 1,70 → 12,45 ms): crecimiento **lineal, O(n)**. Los tiempos tan pequeños varían un poco en cada ejecución, pero la diferencia con la original es enorme. Con 100.000 ventas las dos tardan muy por debajo de 1 segundo (12,45 ms y 8,50 ms) ✅
+
+### Intercambio entre tiempo y memoria
+- **Tiempo:** pasamos de O(n²) a **O(n)**, porque es un solo recorrido y cada `has`, `add`, `get` y `set` tarda O(1).
+- **Memoria:** a cambio, usamos más memoria. El Set `vistos` (o el Map `compras`) guarda **un registro por cada cliente distinto**. En el peor caso, si todos los clientes son distintos, guarda n registros: **O(n) de memoria**.
+- **¿Vale la pena?** Sí. Gastamos algo de memoria para ahorrar muchísimo tiempo: de casi un minuto a unos milisegundos con 100.000 ventas.
