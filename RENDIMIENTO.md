@@ -14,7 +14,7 @@ Documento técnico para el marketplace: describe cuánto tiempo y cuánta memori
 | valorVenta | cantidad × precio de una venta | O(1) | O(1) | Una sola multiplicación, sin ciclos. | 0,013 |
 | totalVendido | suma el valor de todas las ventas | O(n) | O(1) | Un `for...of` que visita cada venta una vez; solo usa `total`. | 1,014 |
 | unidadesVendidas | suma las unidades | O(n) | O(1) | Un `for...of`; solo usa `unidades`. | 0,314 |
-| ventaMayor | devuelve la venta de mayor valor | O(n) | O(1) | Un `for...of` con una comparación por vuelta (2n operaciones, se simplifica a n); guarda solo una referencia. | 0,586 |
+| ventaMayor | devuelve la venta de mayor valor | O(n) | O(1) | Un `for...of` con una comparación por vuelta (2n operaciones, se simplifica a n); solo guarda la venta mayor en una variable. | 0,586 |
 | ticketPromedio | promedio de las ventas con cantidad > 0 | O(n) | O(1) | Un `for...of`; solo usa `total` y `validas`. | 1,187 |
 | ventasPorCiudad | total de una ciudad, con ciclo | O(n) | O(1) | Un `for...of` con un `if`; solo usa `total`. | 0,707 |
 | totalVendidoM | total vendido con métodos | O(n) | O(n) | `map` recorre y crea un arreglo de n valores; `reduce` lo recorre otra vez (2n → n). | 0,295 |
@@ -22,13 +22,13 @@ Documento técnico para el marketplace: describe cuánto tiempo y cuánta memori
 | ventasPorCiudadM | total de una ciudad con métodos | O(n) | O(n) | `filter` + `map` + `reduce`: hasta 3 recorridos (3n → n) y 2 arreglos intermedios. | 0,594 |
 | totalPorCiudad | agrupa el total por ciudad | O(n) | O(c) | Un `reduce`; crea un diccionario con una cajita por ciudad distinta (c = 4 hoy; en el peor caso, n). | 1,356 |
 | unidadesPorProducto | agrupa unidades por producto | O(n) | O(p) | Un `reduce`; una cajita por producto distinto (p = 5 hoy; en el peor caso, n). | 0,359 |
-| topProductosPorValor | los k productos que más dinero generan | O(n) | O(p) | Un `reduce` para agrupar (n) y un `sort` sobre los p productos. Como p es pequeño (5), domina el recorrido de las n ventas. Crea el diccionario, el arreglo de `Object.entries` y su copia para ordenar. | 0,429 |
+| topProductosPorValor | los k productos que más dinero generan | O(n) | O(p) | Un `reduce` para agrupar (n) y un `sort` sobre los p productos. Como p es pequeño (5), lo que más trabajo da es recorrer las n ventas. Crea el diccionario, el arreglo de `Object.entries` y su copia para ordenar. | 0,429 |
 | ventasDelDia | ventas de una fecha | O(n) | O(n) | `filter` recorre todas las ventas y devuelve un arreglo nuevo (hasta n). | 0,188 |
 | clientesRecurrentes | clientes que compraron más de una vez | **O(n²)** | O(n) | Un `for` dentro de otro: n × (n − 1) / 2 comparaciones. Además, `includes` recorre `recurrentes`, que puede crecer hasta n / 2. | **354,15** |
 | totalCiudadCadena | total de una ciudad con map → filter → map → reduce | O(n) | O(n) | Hasta 4 recorridos (4n → n) y 3 arreglos intermedios. | 0,855 |
 | totalCiudadUnaPasada | total de una ciudad en un solo ciclo | O(n) | O(1) | Un `for...of` y ningún arreglo nuevo; solo usa `total`. | 1,043 |
 
-**Nota sobre las mediciones:** los tiempos menores a 2 ms cambian un poco en cada ejecución, porque el computador hace otras tareas al mismo tiempo y JavaScript optimiza el código mientras corre. Por eso, en esta medición `totalCiudadCadena` salió un poco más rápida que `totalCiudadUnaPasada`, aunque hace más trabajo. Con tiempos tan pequeños esa diferencia no es confiable. Lo que sí es claro es que todas las funciones O(n) tardan alrededor de 1 ms y `clientesRecurrentes` tarda unas 350 veces más.
+**Nota sobre las mediciones:** los tiempos menores a 2 ms cambian un poco en cada ejecución, porque el computador hace otras tareas al mismo tiempo y las primeras veces que se ejecuta una función, JavaScript va un poco más lento. Por eso, en esta medición `totalCiudadCadena` salió un poco más rápida que `totalCiudadUnaPasada`, aunque hace más trabajo. Con tiempos tan pequeños esa diferencia no es confiable. Lo que sí es claro es que todas las funciones O(n) tardan alrededor de 1 ms y `clientesRecurrentes` tarda unas 350 veces más.
 
 ## Proyección para 1.000.000 de ventas
 

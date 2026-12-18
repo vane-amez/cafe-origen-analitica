@@ -16,6 +16,8 @@ node src/tiempos.js     # mide el tiempo real de clientesRecurrentes
 node src/comparar.js    # compara las dos versiones de totalCiudad
 node src/rendimiento.js # mide cada función con 10.000 ventas
 node src/combos.js      # combos de regalo, producto estrella y primer cliente único
+node src/optimizado.js  # verifica y mide las versiones optimizadas de clientes recurrentes
+node src/semanas.js     # mejor semana (ventana deslizante) y par más cercano (dos punteros)
 ```
 
 ## Preguntas que responde
@@ -27,6 +29,10 @@ node src/combos.js      # combos de regalo, producto estrella y primer cliente �
 - ¿Cuántas unidades se vendieron de cada producto?
 - ¿Cuáles son los 3 productos que más dinero generaron?
 - ¿Cómo le fue a un día específico, incluso si no hubo ventas?
+- ¿Qué clientes compraron más de una vez?
+- ¿Qué dos productos suman el valor de una tarjeta regalo?
+- ¿Cuál es el producto estrella de cada ciudad y quién es el primer cliente que compró una sola vez?
+- ¿Cuál fue la mejor semana de ventas y qué dos productos se acercan más a un presupuesto?
 
 ## Estructura
 
@@ -44,5 +50,7 @@ node src/combos.js      # combos de regalo, producto estrella y primer cliente �
 - `src/rendimiento.js`: mide todas las funciones con 10.000 ventas y calcula la proyección
 - `src/catalogo.js`: los 8 productos del catálogo con su precio
 - `src/combos.js`: pruebas de comboRegalo, productoEstrellaPorCiudad y primerClienteUnico
+- `src/optimizado.js`: compara clientesRecurrentes original, con Set y con Map
+- `src/semanas.js`: pruebas de mejorSemana y parMasCercano
 - `RENDIMIENTO.md`: informe de rendimiento (tiempo, memoria, proyección, riesgos y plan de mejora)
 - `bitacora.md`: diccionario de datos, casos borde, pseudocódigo, trazas y registro de depuración

@@ -1,6 +1,6 @@
 # Bitácora · Analítica Café Origen
 
-## MiniReto 1 · Exploración de los datos
+## Día 1 · MiniReto 1 · Exploración de los datos
 
 ### Diccionario de datos
 
@@ -24,7 +24,7 @@
 | 4 | Clientes repetidos | C01 (3 veces), C02 y C03 (2 veces) | Es válido: un cliente puede comprar varias veces. No se eliminan. |
 
 
-## MiniReto 2 · Los números del día con ciclos
+## Día 1 · MiniReto 2 · Los números del día con ciclos
 
 ### Plan en pseudocódigo
 
@@ -122,7 +122,7 @@ Ciudad buscada normalizada: `"medellín"`.
 Resultado del programa: 356000 ✅ coincide. La venta 5 (`"medellín "`) sí se incluyó gracias a la normalización.
 
 
-## MiniReto 3 · Del ciclo al método
+## Día 1 · MiniReto 3 · Del ciclo al método
 
 ### Las cinco preguntas por función
 
@@ -144,7 +144,7 @@ Resultado del programa: 356000 ✅ coincide. La venta 5 (`"medellín "`) sí se 
 Todos los pares ciclo/método salen OK. Total por ciudad: Medellín 356000, Bogotá 276000, Cali 185000, Pereira 168000. Top 3: Origen Huila 500 g (294000), Origen Sierra 500 g (225000), Prensa francesa (190000). El orden de `ventas` no cambia.
 
 
-## MiniReto 4 · Analítica v0.1 y depuración
+## Día 1 · MiniReto 4 · Analítica v0.1 y depuración
 
 ### Error 1 · "Bogotá aparece dos veces"
 
@@ -285,7 +285,7 @@ La diferencia real está en la **memoria**: la cadena crea 3 arreglos que crecen
 | valorVenta | O(1) | Solo multiplica dos números. |
 | totalVendido | O(1) | Solo la variable `total`. |
 | unidadesVendidas | O(1) | Solo la variable `unidades`. |
-| ventaMayor | O(1) | Solo guarda una referencia a la venta mayor. |
+| ventaMayor | O(1) | Solo guarda la venta mayor en una variable. |
 | ticketPromedio | O(1) | Solo `total` y `validas`. |
 | ventasPorCiudad | O(1) | Solo `total`. |
 | totalVendidoM | O(n) | `map` crea un arreglo de n valores. |
@@ -421,3 +421,75 @@ Con los datos del Día 1: C01 (3), C02 (2), C03 (2), **C04 (1)** → devuelve **
 | comboRegalo | O(n) | O(n) |
 | productoEstrellaPorCiudad | O(n) | O(n) |
 | primerClienteUnico | O(n) | O(n) |
+
+
+## Día 3 · MiniReto 11 · La mejor racha y el presupuesto exacto
+
+### mejorSemanaBruta · fuerza bruta
+Por cada día de inicio vuelve a sumar los k días con otro `for`: (n − k + 1) × k sumas → **O(n × k)**. Con k = 7 hace 7 sumas por cada ventana; si k fuera muy grande (por ejemplo, la mitad de los días), sería casi O(n²).
+
+### mejorSemana · ventana deslizante
+Suma una sola vez la primera ventana y luego, por cada día, hace solo 2 operaciones: suma el día que entra y resta el que sale. Recorre los días una vez → **O(n)** en tiempo y **O(1)** en memoria (solo guarda la suma actual y la mejor).
+
+**Las tres primeras posiciones de la ventana (k = 7):**
+
+| Ventana | Días | Sale | Entra | Total |
+|---|---|---|---|---|
+| 1 | 1 a 7: 320, 410, 280, 390, 510, 620, 700 | — | — | 3.230 (suma inicial) |
+| 2 | 2 a 8: 410, 280, 390, 510, 620, 700, 300 | 320 (día 1) | 300 (día 8) | 3.230 − 320 + 300 = **3.210** |
+| 3 | 3 a 9: 280, 390, 510, 620, 700, 300, 290 | 410 (día 2) | 290 (día 9) | 3.210 − 410 + 290 = **3.090** |
+
+**Mejor semana de septiembre:** del **día 24 al día 30**, con un total de **3.670** (miles de pesos) = 440 + 500 + 590 + 650 + 720 + 400 + 370.
+
+**Pruebas (node src/semanas.js):**
+- Septiembre: las dos versiones dan total 3.670 e inicio el día 24 → OK ✅
+- 100.000 días al azar: las dos versiones dan el mismo resultado → OK ✅
+- k = 40 (más que los 30 días): devuelve `null`.
+
+| Versión | Tiempo con 100.000 días |
+|---|---|
+| Fuerza bruta | 1,13 ms |
+| Ventana deslizante | 0,58 ms |
+
+La ventana tardó más o menos la mitad, porque hace 2 operaciones por día en vez de 7. Con k = 7 la diferencia es pequeña; con ventanas más grandes (por ejemplo, k = 30) la fuerza bruta se vuelve mucho más lenta, porque tendría que sumar 30 días en cada posición.
+
+### parMasCercano · dos punteros
+1. Copia el catálogo y lo ordena de menor a mayor por precio.
+2. Un puntero empieza en el más barato (`izq`) y otro en el más caro (`der`).
+3. Si la suma **se pasa**, `der` baja a un producto más barato. Si **cabe**, se anota si es la mejor y `izq` sube a uno más caro para intentar acercarse más.
+4. Termina cuando los punteros se cruzan.
+
+Catálogo ordenado: Filtros 18 · Nariño 26 · Taza 35 · Huila 500 g 42 · Sierra 45 · Huila 1 kg 79 · Prensa 95 · Molino 120 (en miles).
+
+**Traza con presupuesto 100.000:**
+
+| Paso | izq | der | Suma | ¿Cabe? | Mejor hasta ahora | Movimiento y por qué |
+|---|---|---|---|---|---|---|
+| 1 | Filtros 18 | Molino 120 | 138 | no | — | `der` baja: se pasó, hay que probar con uno más barato |
+| 2 | Filtros 18 | Prensa 95 | 113 | no | — | `der` baja: se pasó |
+| 3 | Filtros 18 | Huila 1 kg 79 | 97 | sí | **97** (Filtros + Huila 1 kg) | `izq` sube: cabe, probamos con uno más caro para acercarnos |
+| 4 | Nariño 26 | Huila 1 kg 79 | 105 | no | 97 | `der` baja: se pasó |
+| 5 | Nariño 26 | Sierra 45 | 71 | sí | 97 (71 no es mejor) | `izq` sube |
+| 6 | Taza 35 | Sierra 45 | 80 | sí | 97 | `izq` sube |
+| 7 | Huila 500 g 42 | Sierra 45 | 87 | sí | 97 | `izq` sube y se cruza con `der`: termina |
+
+Resultado: **Filtros de papel x100 + Origen Huila 1 kg = 97.000**, lo más cerca de 100.000 sin pasarse.
+
+**Pruebas:**
+
+| Presupuesto | Resultado |
+|---|---|
+| 100.000 | Filtros de papel x100 + Origen Huila 1 kg = 97.000 |
+| 140.000 | Origen Sierra 500 g + Prensa francesa = 140.000 (exacto) |
+| 40.000 | `null`: ni los dos más baratos (18 + 26 = 44) caben |
+
+Nunca supera el presupuesto, porque solo se guarda una suma cuando `suma <= presupuesto`.
+
+### Complejidad
+| Función | Tiempo | Memoria | Por qué |
+|---|---|---|---|
+| mejorSemanaBruta | O(n × k) | O(1) | Un `for` por cada ventana y otro para sumar sus k días. |
+| mejorSemana | O(n) | O(1) | Un solo recorrido; 2 operaciones por día. |
+| parMasCercano | **O(n log n)** | O(n) | Ordenar cuesta O(n log n); los dos punteros solo O(n), porque cada paso mueve un puntero y se detienen al cruzarse. Lo que más pesa es ordenar. La memoria es O(n) por la copia ordenada. |
+
+*n log n:* ordenar es un poco más lento que recorrer una vez (O(n)), pero mucho más rápido que comparar todos contra todos (O(n²)).

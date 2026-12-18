@@ -305,6 +305,76 @@ function primerClienteUnico(ventas) {
   return null;
 }
 
+// ===== MiniReto 11 =====
+
+// Fuerza bruta: suma cada bloque de k días desde cero. O(n × k).
+function mejorSemanaBruta(dias, k) {
+  if (k <= 0 || k > dias.length) {
+    return null;
+  }
+  let mejorTotal = null;
+  let mejorInicio = 0;
+  for (let i = 0; i <= dias.length - k; i++) {
+    let suma = 0;
+    for (let j = i; j < i + k; j++) {
+      suma = suma + dias[j];
+    }
+    if (mejorTotal === null || suma > mejorTotal) {
+      mejorTotal = suma;
+      mejorInicio = i;
+    }
+  }
+  return { total: mejorTotal, diaInicio: mejorInicio + 1 };
+}
+
+// Ventana deslizante: suma la primera ventana y luego suma el que entra y resta el que sale. O(n).
+function mejorSemana(dias, k) {
+  if (k <= 0 || k > dias.length) {
+    return null;
+  }
+  // 1. Primera ventana: días 0 a k-1
+  let suma = 0;
+  for (let i = 0; i < k; i++) {
+    suma = suma + dias[i];
+  }
+  let mejorTotal = suma;
+  let mejorInicio = 0;
+
+  // 2. Correr la ventana de a un día
+  for (let i = k; i < dias.length; i++) {
+    suma = suma + dias[i] - dias[i - k]; // entra dias[i], sale dias[i - k]
+    if (suma > mejorTotal) {
+      mejorTotal = suma;
+      mejorInicio = i - k + 1;
+    }
+  }
+  return { total: mejorTotal, diaInicio: mejorInicio + 1 };
+}
+
+// Dos productos cuya suma sea la mayor posible sin pasarse del presupuesto.
+// Ordenar cuesta O(n log n) y los dos punteros O(n): en total O(n log n).
+function parMasCercano(catalogo, presupuesto) {
+  const ordenados = [...catalogo].sort((a, b) => a.precio - b.precio);
+  let izq = 0;
+  let der = ordenados.length - 1;
+  let mejor = null;
+  let mejorSuma = 0;
+
+  while (izq < der) {
+    const suma = ordenados[izq].precio + ordenados[der].precio;
+    if (suma <= presupuesto) {
+      if (suma > mejorSuma) {
+        mejorSuma = suma;
+        mejor = { productos: [ordenados[izq].nombre, ordenados[der].nombre], total: suma };
+      }
+      izq = izq + 1; // cabe: probar con uno más caro a la izquierda
+    } else {
+      der = der - 1; // se pasa: probar con uno más barato a la derecha
+    }
+  }
+  return mejor;
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -329,4 +399,7 @@ module.exports = {
   comboRegalo,
   productoEstrellaPorCiudad,
   primerClienteUnico,
+  mejorSemanaBruta,
+  mejorSemana,
+  parMasCercano,
 };
