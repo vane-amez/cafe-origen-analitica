@@ -1,4 +1,4 @@
-# Informe de rendimiento · Analítica Café Origen v0.2
+# Informe de rendimiento · Analítica Café Origen v1.0
 
 Documento técnico para el marketplace: describe cuánto tiempo y cuánta memoria usa cada función del motor, con mediciones reales.
 
@@ -68,3 +68,48 @@ Comparación con el MiniReto 6: allí, `clientesRecurrentes` tardó 58,8 segundo
   1. Recorrer las ventas **una sola vez**, sumando 1 en la cajita de cada cliente.
   2. Al final, quedarse con los clientes cuya cuenta sea mayor que 1.
 - **Resultado esperado:** pasa de O(n²) a **O(n)** en tiempo, a cambio de O(c) de memoria para el diccionario (c = clientes distintos). Con 1.000.000 de ventas pasaría de cerca de una hora a menos de un segundo.
+- **Resultado real (Día 3):** el plan se cumplió en el MiniReto 9 con `clientesRecurrentesSet` y `clientesRecurrentesMap`, las dos O(n).
+
+## Funciones nuevas del Día 3 (v1.0)
+
+- **c** = productos del catálogo (hoy 8). **d** = días del mes (30). **k** = días de la ventana (7).
+
+| Función | Qué hace | Tiempo | Espacio | Justificación (según el código) |
+|---|---|---|---|---|
+| clientesRecurrentesSet | clientes que compraron más de una vez, con Set | O(n) | O(n) | Un solo `for...of`; `has` y `add` del Set son instantáneos. Guarda los clientes vistos. |
+| comprasPorCliente | cuántas compras tiene cada cliente | O(n) | O(n) | Un `for...of` que suma 1 en el Map de cada cliente. |
+| clientesRecurrentesMap | clientes con más de una compra, con Map | O(n) | O(n) | Cuenta con `comprasPorCliente` (n) y luego recorre el Map (hasta n): 2n → n. |
+| comboRegaloFuerzaBruta | dos productos que suman un valor, probando todos los pares | O(c²) | O(1) | Dos `for` anidados: c × (c − 1) / 2 pares. |
+| comboRegalo | dos productos que suman un valor, con Map | O(c) | O(c) | Un solo recorrido; busca el complemento en el Map de precios ya vistos. |
+| productoEstrellaPorCiudad | producto más vendido de cada ciudad | O(n) | O(n) | Un recorrido para contar en un Map por ciudad y otro sobre los conteos, que nunca son más que n. |
+| primerClienteUnico | primer cliente que compró una sola vez | O(n) | O(n) | Dos recorridos (contar y buscar): 2n → n. Guarda el Map de compras. |
+| totalesPorDia | total vendido de cada día del mes | O(n) | O(d) | Un `for...of` que suma cada venta en su día; el arreglo tiene siempre 30 posiciones. |
+| mejorSemanaBruta | mejor bloque de k días, sumando cada bloque desde cero | O(d × k) | O(1) | Un `for` por cada ventana y otro para sumar sus k días. |
+| mejorSemana | mejor bloque de k días con ventana deslizante | O(d) | O(1) | Un solo recorrido: suma el día que entra y resta el que sale. |
+| parMasCercano | dos productos que más se acercan al presupuesto sin pasarse | O(c log c) | O(c) | Ordenar cuesta O(c log c); los dos punteros solo O(c). Guarda la copia ordenada. |
+
+**Ninguna función del reporte final es O(n²):** el reporte v1.0 usa `clientesRecurrentesSet`, `comboRegalo` y `mejorSemana`. Las versiones lentas (`clientesRecurrentes`, `comboRegaloFuerzaBruta` y `mejorSemanaBruta`) quedan en `analitica.js` solo para comparar.
+
+## Comparación v0.1 vs. v1.0
+
+Medido con `node src/versiones.js`:
+- **v0.1:** el análisis con las funciones como estaban antes de optimizar (`clientesRecurrentes` O(n²), combo y mejor semana por fuerza bruta).
+- **v1.0:** el análisis con las funciones optimizadas, más el producto estrella y el cliente para cupón.
+
+| Ventas | v0.1 (ms) | v1.0 (ms) | Veces más rápida |
+|---|---|---|---|
+| 10.000 | 369,59 | 6,65 | 56 |
+| 100.000 | 71.243,17 (≈ 71 segundos) | 52,63 | **1.354** |
+
+**Reporte completo v1.0** (`node src/reporte.js`, con todas las secciones impresas en pantalla):
+
+| Datos | Tiempo total del reporte |
+|---|---|
+| Datos reales del Día 1 (12 ventas) | 20,02 ms |
+| 100.000 ventas generadas | 72,71 ms (menos de una décima de segundo) |
+
+**Análisis:**
+- Con 10 veces más ventas (de 10.000 a 100.000), la v0.1 tardó unas **190 veces más**, porque `clientesRecurrentes` es O(n²). La v1.0 tardó unas **8 veces más**, cerca de las 10 veces que se esperan en O(n).
+- La v1.0 hace incluso **más** análisis que la v0.1 (producto estrella y cliente para cupón) y aun así es mucho más rápida.
+- El reporte con 100.000 ventas tarda 0,07 segundos, muy por debajo de los 5 segundos que pide la gerente.
+- **Proyección para 1.000.000 de ventas:** la v1.0 tardaría alrededor de 0,5 segundos (52,63 ms × 10). La v0.1 tardaría más de 2 horas (71 segundos × 100).

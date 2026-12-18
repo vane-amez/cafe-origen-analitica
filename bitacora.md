@@ -493,3 +493,66 @@ Nunca supera el presupuesto, porque solo se guarda una suma cuando `suma <= pres
 | parMasCercano | **O(n log n)** | O(n) | Ordenar cuesta O(n log n); los dos punteros solo O(n), porque cada paso mueve un puntero y se detienen al cruzarse. Lo que más pesa es ordenar. La memoria es O(n) por la copia ordenada. |
 
 *n log n:* ordenar es un poco más lento que recorrer una vez (O(n)), pero mucho más rápido que comparar todos contra todos (O(n²)).
+
+
+## Día 3 · MiniReto 12 · Analítica v1.0
+
+### Qué cambió en el reporte
+- `src/reporte.js` ahora usa las versiones optimizadas: `clientesRecurrentesSet`, `comboRegalo` y `mejorSemana`.
+- Secciones nuevas: clientes recurrentes, producto estrella por ciudad, combo de regalo sugerido, cliente para cupón y mejor semana.
+- Función nueva `totalesPorDia`: arma el total de cada día del mes para poder buscar la mejor semana.
+- Con `process.argv` el reporte elige los datos: `node src/reporte.js` usa los datos reales y `node src/reporte.js 100000` genera 100.000 ventas.
+
+### Resultados del reporte
+- **Datos reales:** recurrentes C01, C02 y C03 · combo Origen Huila 500 g + Origen Sierra 500 g · cupón para C04 · mejor semana del día 1 al 7 con $985.000. Tardó **20,02 ms**.
+- **100.000 ventas generadas:** muestra todas las secciones en **72,71 ms**, muy por debajo de los 5 segundos pedidos.
+
+### Comparación v0.1 vs. v1.0 (node src/versiones.js)
+| Ventas | v0.1 (ms) | v1.0 (ms) | Veces más rápida |
+|---|---|---|---|
+| 10.000 | 369,59 | 6,65 | 56 |
+| 100.000 | 71.243,17 | 52,63 | 1.354 |
+
+Con 100.000 ventas la v0.1 tardó más de un minuto y la v1.0 cinco centésimas de segundo. La diferencia viene de cambiar `clientesRecurrentes` (O(n²)) por la versión con Set (O(n)).
+
+### Depuración
+Al principio, `node src/reporte.js` dio el error *"Identifier 'analitica' has already been declared"*. El código nuevo había quedado pegado debajo del reporte v0.1, así que `analitica` se declaraba dos veces. Se borró el reporte viejo (líneas 1 a 67) y el reporte funcionó.
+
+### Verificación con un clon limpio
+Se clonó el repositorio desde GitHub en una carpeta nueva y se ejecutaron `node src/reporte.js` y `node src/reporte.js 100000` para comprobar que funciona sin nada más que Node.js.
+
+
+## Cierre de la semana
+
+### Lo que construí en cada MiniReto
+| MiniReto | Lo que construí |
+|---|---|
+| 1 · El repositorio y los datos | El repositorio, `datos.js` con las 12 ventas, el diccionario de datos y los casos borde (ciudades mal escritas, cantidad 0, clientes repetidos). |
+| 2 · Los números del día con ciclos | Indicadores con `for...of` (total, unidades, venta mayor, ticket promedio, ventas por ciudad), pruebas con arreglo vacío y trazas. |
+| 3 · Del ciclo al método | Las mismas cuentas con `map`, `filter` y `reduce`, agrupación por ciudad y producto, top 3 y verificación ciclo contra método. |
+| 4 · Analítica v0.1 | Primer reporte por consola y corrección de dos errores: Bogotá repetida y ticket promedio `NaN` sin ventas. |
+| 5 · ¿Cuánto cuesta cada reporte? | Generador de ventas al azar y funciones que cuentan sus operaciones, para clasificar cada una en Big O. |
+| 6 · El reporte que se volvió lento | Medición real de `clientesRecurrentes`: con 100.000 ventas tardó 58,8 segundos. Se confirmó que es O(n²). |
+| 7 · Tiempo, memoria y cadenas | Comparación de una cadena de métodos contra un solo ciclo, y análisis de cuánta memoria usa cada función. |
+| 8 · Analítica v0.2 | `RENDIMIENTO.md` con complejidades, mediciones, proyección a 1.000.000 de ventas, riesgos y plan de mejora. |
+| 9 · Clientes recurrentes en tiempo lineal | `clientesRecurrentesSet` y `clientesRecurrentesMap`: de O(n²) a O(n); con 10.000 ventas, 384,48 ms → 1,70 ms (unas 226 veces más rápido). |
+| 10 · Combos de regalo y frecuencias | `comboRegalo` con búsqueda del complemento, `productoEstrellaPorCiudad` y `primerClienteUnico` con conteo en Map. |
+| 11 · La mejor racha y el presupuesto | `mejorSemana` con ventana deslizante y `parMasCercano` con dos punteros. |
+| 12 · Analítica v1.0 | Reporte final con todas las secciones, opción de datos generados, comparación v0.1 vs. v1.0 y documentación de entrega. |
+
+### Estrategia que usé en cada optimización
+En todas seguí los mismos pasos: **entender** el problema, pensar **ejemplos y casos borde**, hacer primero la **fuerza bruta** y medir su complejidad, buscar **qué trabajo se repite**, **guardar** esa información para no repetirla, y **probar** que las dos versiones dan lo mismo.
+
+| Optimización | Trabajo repetido en la fuerza bruta | Qué guardé o cambié | Resultado |
+|---|---|---|---|
+| Clientes recurrentes (MR9) | Cada venta se comparaba con todas las demás. | Un Set de clientes ya vistos (o un Map con el conteo). | O(n²) → O(n) |
+| Combo de regalo (MR10) | Se probaban todos los pares de productos. | Un Map de precios vistos; por cada producto se busca el que falta. | O(n²) → O(n) |
+| Producto estrella y primer cliente único (MR10) | Contar cada producto o cliente recorriendo todo otra vez. | Un Map con el conteo de cada uno, en un solo recorrido. | O(n) |
+| Mejor semana (MR11) | Cada bloque de 7 días se sumaba desde cero. | La suma de la ventana anterior: se suma el día que entra y se resta el que sale. | O(n × k) → O(n) |
+| Par más cercano (MR11) | Se probarían todos los pares. | Ordenar los precios y mover dos punteros desde los extremos. | O(n²) → O(n log n) |
+| Total por ciudad (MR7) | Cuatro recorridos y tres arreglos intermedios. | Un solo ciclo que va sumando. | Mismo O(n), memoria O(n) → O(1) |
+
+### Lo que aprendí
+- Una función puede funcionar bien con 12 ventas y ser inservible con 100.000. Hay que medir con datos grandes.
+- La mayoría de las optimizaciones cambian **memoria por tiempo**: se guarda algo en un Set o un Map para no volver a recorrer los datos.
+- Antes de optimizar hay que tener una versión que funcione y pruebas para comparar.

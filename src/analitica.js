@@ -375,6 +375,21 @@ function parMasCercano(catalogo, presupuesto) {
   return mejor;
 }
 
+// ===== MiniReto 12 =====
+
+// Arma un arreglo con el total vendido de cada día del mes (posición 0 = día 1). O(n).
+function totalesPorDia(ventas) {
+  const dias = [];
+  for (let i = 0; i < 30; i++) {
+    dias.push(0);
+  }
+  for (const venta of ventas) {
+    const dia = Number(venta.fecha.slice(8, 10)); // "2026-09-03" → 3
+    dias[dia - 1] = dias[dia - 1] + valorVenta(venta);
+  }
+  return dias;
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -402,4 +417,5 @@ module.exports = {
   mejorSemanaBruta,
   mejorSemana,
   parMasCercano,
+  totalesPorDia,
 };
