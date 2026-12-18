@@ -11,7 +11,8 @@ node src/reporte.js     # reporte completo para la gerencia
 node src/explorar.js    # revisión de los datos
 node src/probar.js      # pruebas con arreglo completo, un elemento y vacío
 node src/verificar.js   # compara ciclo vs. método y prueba los errores corregidos
-node src/medir.js       # Mide cuántas operaciones hace cada función con distintos tamaños de datos.
+node src/medir.js       # mide cuántas operaciones hace cada función con distintos tamaños de datos
+node src/tiempos.js     # mide el tiempo real de clientesRecurrentes
 ```
 
 ## Preguntas que responde
@@ -35,4 +36,5 @@ node src/medir.js       # Mide cuántas operaciones hace cada función con disti
 - `src/generador.js`: genera historiales de ventas al azar del tamaño que quieras
 - `src/instrumentadas.js`: versiones de las funciones que cuentan sus operaciones
 - `src/medir.js`: tabla de operaciones para 100, 1.000, 10.000 y 100.000 ventas
+- `src/tiempos.js`: mide el tiempo real de clientesRecurrentes con 1.000 a 100.000 ventas
 - `bitacora.md`: diccionario de datos, casos borde, pseudocódigo, trazas y registro de depuración

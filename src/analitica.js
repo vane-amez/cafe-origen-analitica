@@ -144,6 +144,22 @@ function ventasDelDia(ventas, fecha) {
   return ventas.filter((venta) => venta.fecha === fecha);
 }
 
+// ===== MiniReto 6 =====
+
+// Función del compañero: clientes que compraron más de una vez.
+// Tiene un ciclo dentro de otro ciclo: O(n²).
+function clientesRecurrentes(ventas) {
+  const recurrentes = [];
+  for (let i = 0; i < ventas.length; i++) {
+    for (let j = i + 1; j < ventas.length; j++) {
+      if (ventas[i].cliente === ventas[j].cliente && !recurrentes.includes(ventas[i].cliente)) {
+        recurrentes.push(ventas[i].cliente);
+      }
+    }
+  }
+  return recurrentes;
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -158,4 +174,5 @@ module.exports = {
   unidadesPorProducto,
   topProductosPorValor,
   ventasDelDia,
+    clientesRecurrentes,
 };

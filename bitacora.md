@@ -205,3 +205,57 @@ Si n se multiplica por 10, ¿cuánto se multiplica el número de operaciones?
 | primeraVenta | no crece (siempre 1) |Sí | O(1) | No tiene ciclo: solo toma `ventas[0]`, sin importar cuántas ventas haya. |
 
 Ninguna de estas funciones es O(n²), porque ninguna tiene un ciclo dentro de otro ciclo.
+
+
+## Día 2 · MiniReto 6 · El reporte que se volvió lento
+
+### Verificación con los datos del Día 1
+`clientesRecurrentes(ventas)` devuelve `['C01', 'C02', 'C03']` ✅
+
+### Traza con 5 ventas
+
+Ventas 1 a 5 del Día 1: clientes C01, C02, C03, C01, C04 (posiciones 0 a 4).
+
+| i | cliente i | se compara con j | comparaciones | ¿coincide? |
+|---|---|---|---|---|
+| 0 | C01 | 1, 2, 3, 4 | 4 | sí, con j = 3 (C01) → se agrega C01 |
+| 1 | C02 | 2, 3, 4 | 3 | no |
+| 2 | C03 | 3, 4 | 2 | no |
+| 3 | C01 | 4 | 1 | no |
+| 4 | C04 | (ninguna) | 0 | — |
+| | | **Total** | **10** | |
+
+**Generalización:** con n ventas hace (n − 1) + (n − 2) + … + 1 = **n × (n − 1) / 2** comparaciones.
+Con 5 ventas: 5 × 4 / 2 = 10 ✅. Con 1.000: 499.500. Con 100.000: unos 5.000 millones.
+Como la fórmula tiene n × n, la función es **O(n²)**.
+
+### Tabla de tiempos (node src/tiempos.js)
+
+| n | Tiempo (ms) | ¿Cuántas veces más que el anterior? |
+|---|---|---|
+| 1.000 | 3,61 | — |
+| 2.000 | 12,75 | × 3,5 |
+| 4.000 | 59,91 | × 4,7 |
+| 8.000 | 255,75 | × 4,3 |
+| 16.000 | 876,34 | × 3,4 |
+
+### Análisis
+Cada vez que n se duplica, el tiempo se multiplica **aproximadamente por 4**. Eso confirma que es O(n²): si n se multiplica por 2, n² se multiplica por 2² = 4. (No da exactamente 4 porque el computador hace otras cosas al mismo tiempo, y con tiempos pequeños esa diferencia pesa más).
+
+### Estimaciones
+Uso la medición más grande (16.000 ventas = 876,34 ms) y la regla del O(n²): el tiempo crece con el **cuadrado** de cuántas veces crece n.
+
+- **100.000 ventas:** 100.000 / 16.000 = 6,25 veces más datos → 6,25² ≈ 39 veces más tiempo → 876,34 ms × 39,06 ≈ 34.232 ms ≈ **34 segundos**.
+- **1.000.000 de ventas:** 1.000.000 / 16.000 = 62,5 veces más datos → 62,5² ≈ 3.906 veces más tiempo → 876,34 ms × 3.906 ≈ 3.423.000 ms ≈ **57 minutos**.
+
+Como la estimación para 100.000 es menor a 2 minutos, la ejecuté: tardó **58,8 segundos** (58.787 ms).
+
+Tardó más que lo estimado (34 segundos). La causa es el costo oculto de `includes` (ver abajo): con 100.000 ventas hay hasta 33.333 clientes distintos, la lista `recurrentes` se vuelve muy larga y cada `includes` tiene que revisarla completa. Si estimo desde esta medición real, 1.000.000 de ventas tardaría 58,8 s × 100 ≈ 5.880 s ≈ **98 minutos** (más de hora y media).
+
+### Costo oculto: `includes`
+`recurrentes.includes(cliente)` también recorre un arreglo: revisa uno por uno los clientes que ya están en `recurrentes`. Es un **tercer recorrido** escondido dentro de los dos `for`.
+- Si se supone lo peor (que `includes` se ejecute en cada comparación y que `recurrentes` sea muy largo), el trabajo sería n × n × n = **O(n³)**.
+- En este código el `&&` lo suaviza: `includes` solo se ejecuta cuando los dos clientes coinciden. Aun así, agrega trabajo extra, y cuantos más clientes recurrentes haya, más lento se vuelve.
+
+### Conclusión para la gerente
+El reporte de clientes recurrentes compara cada venta con todas las demás, una por una. Con 12 ventas son pocas comparaciones, pero el trabajo no crece al mismo ritmo que las ventas: si las ventas se duplican, el tiempo se multiplica por cuatro. Por eso, con el historial de un año el reporte tarda varios minutos, con 100.000 ventas tarda casi un minuto, y con un millón de ventas tardaría entre una hora y una hora y media. La solución no es un computador más rápido, sino cambiar la forma de buscar los clientes repetidos. Eso es lo que haremos en el Día 3.
