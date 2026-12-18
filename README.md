@@ -15,6 +15,7 @@ node src/medir.js       # mide cuántas operaciones hace cada función con disti
 node src/tiempos.js     # mide el tiempo real de clientesRecurrentes
 node src/comparar.js    # compara las dos versiones de totalCiudad
 node src/rendimiento.js # mide cada función con 10.000 ventas
+node src/combos.js      # combos de regalo, producto estrella y primer cliente único
 ```
 
 ## Preguntas que responde
@@ -41,5 +42,7 @@ node src/rendimiento.js # mide cada función con 10.000 ventas
 - `src/tiempos.js`: mide el tiempo real de clientesRecurrentes con 1.000 a 100.000 ventas
 - `src/comparar.js`: comprueba que totalCiudadCadena y totalCiudadUnaPasada dan lo mismo con 10.000 ventas
 - `src/rendimiento.js`: mide todas las funciones con 10.000 ventas y calcula la proyección
+- `src/catalogo.js`: los 8 productos del catálogo con su precio
+- `src/combos.js`: pruebas de comboRegalo, productoEstrellaPorCiudad y primerClienteUnico
 - `RENDIMIENTO.md`: informe de rendimiento (tiempo, memoria, proyección, riesgos y plan de mejora)
 - `bitacora.md`: diccionario de datos, casos borde, pseudocódigo, trazas y registro de depuración

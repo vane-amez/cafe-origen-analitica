@@ -228,6 +228,83 @@ function clientesRecurrentesMap(ventas) {
   return recurrentes;
 }
 
+// ===== MiniReto 10 =====
+
+// Fuerza bruta: prueba todos los pares de productos. Dos for anidados: O(n²).
+function comboRegaloFuerzaBruta(catalogo, valor) {
+  for (let i = 0; i < catalogo.length; i++) {
+    for (let j = i + 1; j < catalogo.length; j++) {
+      if (catalogo[i].precio + catalogo[j].precio === valor) {
+        return [catalogo[i].nombre, catalogo[j].nombre];
+      }
+    }
+  }
+  return null;
+}
+
+// Optimizada: un solo recorrido con un Map de precios ya vistos. O(n).
+// Para cada producto pregunta: ¿ya vi un producto que cueste lo que falta (valor - precio)?
+function comboRegalo(catalogo, valor) {
+  const vistos = new Map(); // precio → producto
+  for (const producto of catalogo) {
+    const complemento = valor - producto.precio;
+    if (vistos.has(complemento)) {
+      return [vistos.get(complemento).nombre, producto.nombre];
+    }
+    vistos.set(producto.precio, producto);
+  }
+  return null;
+}
+
+// Producto que más veces aparece en las ventas de cada ciudad.
+// Desempate: si dos productos aparecen las mismas veces, gana el que apareció primero en las ventas.
+function productoEstrellaPorCiudad(ventas) {
+  // 1. Contar: un Map por ciudad → { producto → veces }
+  const conteo = new Map();
+  for (const venta of ventas) {
+    const ciudad = nombreCiudad(venta.ciudad);
+    if (!conteo.has(ciudad)) {
+      conteo.set(ciudad, new Map());
+    }
+    const productos = conteo.get(ciudad);
+    if (productos.has(venta.producto)) {
+      productos.set(venta.producto, productos.get(venta.producto) + 1);
+    } else {
+      productos.set(venta.producto, 1);
+    }
+  }
+
+  // 2. Elegir el más frecuente de cada ciudad
+  const estrellas = {};
+  for (const parCiudad of conteo) {
+    const ciudad = parCiudad[0];
+    const productos = parCiudad[1];
+    let mejor = null;
+    let maximo = 0;
+    for (const parProducto of productos) {
+      if (parProducto[1] > maximo) {
+        mejor = parProducto[0];
+        maximo = parProducto[1];
+      }
+    }
+    estrellas[ciudad] = mejor;
+  }
+  return estrellas;
+}
+
+// Primer cliente (en el orden de las ventas) que compró una sola vez. Dos recorridos: O(n).
+function primerClienteUnico(ventas) {
+  // 1er recorrido: contar las compras de cada cliente
+  const compras = comprasPorCliente(ventas);
+  // 2do recorrido: el primero, en orden, que tenga exactamente 1 compra
+  for (const venta of ventas) {
+    if (compras.get(venta.cliente) === 1) {
+      return venta.cliente;
+    }
+  }
+  return null;
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -248,4 +325,8 @@ module.exports = {
   clientesRecurrentesSet,
   comprasPorCliente,
   clientesRecurrentesMap,
+  comboRegaloFuerzaBruta,
+  comboRegalo,
+  productoEstrellaPorCiudad,
+  primerClienteUnico,
 };
