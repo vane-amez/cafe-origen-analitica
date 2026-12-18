@@ -14,6 +14,7 @@ node src/verificar.js   # compara ciclo vs. método y prueba los errores corregi
 node src/medir.js       # mide cuántas operaciones hace cada función con distintos tamaños de datos
 node src/tiempos.js     # mide el tiempo real de clientesRecurrentes
 node src/comparar.js    # compara las dos versiones de totalCiudad
+node src/rendimiento.js # mide cada función con 10.000 ventas
 ```
 
 ## Preguntas que responde
@@ -38,5 +39,7 @@ node src/comparar.js    # compara las dos versiones de totalCiudad
 - `src/instrumentadas.js`: versiones de las funciones que cuentan sus operaciones
 - `src/medir.js`: tabla de operaciones para 100, 1.000, 10.000 y 100.000 ventas
 - `src/tiempos.js`: mide el tiempo real de clientesRecurrentes con 1.000 a 100.000 ventas
-- `bitacora.md`: diccionario de datos, casos borde, pseudocódigo, trazas y registro de depuración
 - `src/comparar.js`: comprueba que totalCiudadCadena y totalCiudadUnaPasada dan lo mismo con 10.000 ventas
+- `src/rendimiento.js`: mide todas las funciones con 10.000 ventas y calcula la proyección
+- `RENDIMIENTO.md`: informe de rendimiento (tiempo, memoria, proyección, riesgos y plan de mejora)
+- `bitacora.md`: diccionario de datos, casos borde, pseudocódigo, trazas y registro de depuración

@@ -303,3 +303,19 @@ La diferencia real está en la **memoria**: la cadena crea 3 arreglos que crecen
 ### Decisión: ¿qué versión de totalCiudad queda en el motor?
 Escojo la de una pasada ya que solo usa una variable (O(1)) y la cadena crea 3 arreglos intermedios (O(n) de memoria). 
 Como el marketplace corre en un servidor con memoria limitada, prefiero ahorrar recursos.
+
+## Día 2 · MiniReto 8 · Informe de rendimiento v0.2
+
+Creé `RENDIMIENTO.md` con la clasificación de tiempo y espacio de todas las funciones, la proyección para 1.000.000 de ventas, los riesgos y el plan de optimización de `clientesRecurrentes`.
+
+### Revisión de un compañero
+
+- **Revisó:** Yesica
+- **Observación:** Me indicó que la función `clientesRecurrentes` representa el mayor problema de rendimiento, porque tiene dos ciclos anidados y esto hace que el tiempo de ejecución aumente considerablemente cuando crece la cantidad de ventas.
+- **Mi respuesta:** Estoy de acuerdo con la observación. Por eso, en el plan de optimización propuse utilizar un diccionario para contar cuántas veces compra cada cliente, recorriendo las ventas una sola vez. 
+
+### Conclusiones del Día 2
+- Big O no mide segundos, sino cómo crece el trabajo cuando crecen los datos.
+- Las funciones con un solo ciclo son O(n): con 10 veces más datos, hacen 10 veces más trabajo.
+- `clientesRecurrentes` es O(n²) por tener un ciclo dentro de otro: al duplicar las ventas, el tiempo se multiplica por 4. Es el mayor riesgo del motor.
+- Una cadena de métodos se lee bien, pero crea arreglos intermedios que ocupan memoria; un recorrido único hace lo mismo con memoria O(1).
