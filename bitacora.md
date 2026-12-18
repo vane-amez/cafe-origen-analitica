@@ -259,3 +259,47 @@ Tardó más que lo estimado (34 segundos). La causa es el costo oculto de `inclu
 
 ### Conclusión para la gerente
 El reporte de clientes recurrentes compara cada venta con todas las demás, una por una. Con 12 ventas son pocas comparaciones, pero el trabajo no crece al mismo ritmo que las ventas: si las ventas se duplican, el tiempo se multiplica por cuatro. Por eso, con el historial de un año el reporte tarda varios minutos, con 100.000 ventas tarda casi un minuto, y con un millón de ventas tardaría entre una hora y una hora y media. La solución no es un computador más rápido, sino cambiar la forma de buscar los clientes repetidos. Eso es lo que haremos en el Día 3.
+
+
+## Día 2 · MiniReto 7 · Tiempo, memoria y cadenas de métodos
+
+### Comprobación (node src/comparar.js)
+Con 10.000 ventas generadas, `totalCiudadCadena` y `totalCiudadUnaPasada` dan exactamente el mismo valor en las 4 ciudades: todo OK ✅
+
+### Recorridos y arreglos intermedios
+
+| Versión | Recorridos | Arreglos nuevos | Tiempo | Espacio |
+|---|---|---|---|---|
+| totalCiudadCadena | 4: `map` (n) + `filter` (n) + `map` + `reduce` (sobre las filtradas). En el peor caso, si todas las ventas son de esa ciudad: 4n | 3: el `map` de copias normalizadas (n), el `filter` (hasta n) y el `map` de valores (hasta n) | O(n) | O(n) |
+| totalCiudadUnaPasada | 1 | 0 (solo la variable `total`) | O(n) | O(1) |
+
+### ¿Por qué las dos son O(n) en tiempo?
+La cadena recorre hasta 4 veces el arreglo: O(4n). Pero Big O mide **cómo crece** el trabajo, no el número exacto, y por eso **se eliminan las constantes**: O(4n) se simplifica a O(n). Si n se multiplica por 10, 4n también se multiplica por 10, igual que n. Las dos crecen de forma lineal; la cadena solo hace más trabajo en cada vuelta.
+
+La diferencia real está en la **memoria**: la cadena crea 3 arreglos que crecen con los datos (O(n)), y la de una pasada solo usa una variable (O(1)).
+
+### Complejidad espacial del motor
+
+| Función | Espacio adicional | Por qué |
+|---|---|---|
+| valorVenta | O(1) | Solo multiplica dos números. |
+| totalVendido | O(1) | Solo la variable `total`. |
+| unidadesVendidas | O(1) | Solo la variable `unidades`. |
+| ventaMayor | O(1) | Solo guarda una referencia a la venta mayor. |
+| ticketPromedio | O(1) | Solo `total` y `validas`. |
+| ventasPorCiudad | O(1) | Solo `total`. |
+| totalVendidoM | O(n) | `map` crea un arreglo de n valores. |
+| unidadesVendidasM | O(n) | `map` crea un arreglo de n cantidades. |
+| ventasPorCiudadM | O(n) | `filter` y `map` crean arreglos que pueden tener hasta n elementos. |
+| nombreCiudad | O(1) | Solo trabaja con un texto corto. |
+| totalPorCiudad | O(c) → O(n) en el peor caso | Crea un diccionario con una cajita por ciudad distinta (c). Con 4 ciudades es pequeño, pero si cada venta tuviera una ciudad distinta tendría n cajitas. |
+| unidadesPorProducto | O(p) → O(n) en el peor caso | Una cajita por producto distinto (p). |
+| topProductosPorValor | O(p) → O(n) en el peor caso | Crea el diccionario de productos, el arreglo de `Object.entries` y la copia `[...pares]` para ordenar: tres estructuras del tamaño de la cantidad de productos. |
+| ventasDelDia | O(n) | `filter` devuelve un arreglo nuevo con las ventas del día (hasta n). |
+| clientesRecurrentes | O(n) | El arreglo `recurrentes` puede crecer hasta tener un cliente por cada dos ventas. |
+| totalCiudadCadena | O(n) | Crea 3 arreglos intermedios. |
+| totalCiudadUnaPasada | O(1) | Solo la variable `total`. |
+
+### Decisión: ¿qué versión de totalCiudad queda en el motor?
+Escojo la de una pasada ya que solo usa una variable (O(1)) y la cadena crea 3 arreglos intermedios (O(n) de memoria). 
+Como el marketplace corre en un servidor con memoria limitada, prefiero ahorrar recursos.

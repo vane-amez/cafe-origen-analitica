@@ -160,6 +160,30 @@ function clientesRecurrentes(ventas) {
   return recurrentes;
 }
 
+// ===== MiniReto 7 =====
+
+// Versión con cadena de métodos: se lee fácil, pero crea arreglos intermedios.
+function totalCiudadCadena(ventas, ciudad) {
+  const buscada = ciudad.trim().toLowerCase();
+  return ventas
+    .map((venta) => ({ ...venta, ciudad: venta.ciudad.trim().toLowerCase() })) // 1. normaliza (arreglo nuevo)
+    .filter((venta) => venta.ciudad === buscada)                              // 2. filtra (arreglo nuevo)
+    .map((venta) => valorVenta(venta))                                       // 3. calcula el valor (arreglo nuevo)
+    .reduce((suma, valor) => suma + valor, 0);                               // 4. suma (un solo número)
+}
+
+// Versión de una pasada: un solo ciclo y ningún arreglo nuevo.
+function totalCiudadUnaPasada(ventas, ciudad) {
+  const buscada = ciudad.trim().toLowerCase();
+  let total = 0;
+  for (const venta of ventas) {
+    if (venta.ciudad.trim().toLowerCase() === buscada) {
+      total = total + valorVenta(venta);
+    }
+  }
+  return total;
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -174,5 +198,7 @@ module.exports = {
   unidadesPorProducto,
   topProductosPorValor,
   ventasDelDia,
-    clientesRecurrentes,
+  clientesRecurrentes,
+  totalCiudadCadena,
+  totalCiudadUnaPasada,
 };
